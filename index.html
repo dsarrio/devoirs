@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Devoirs de la semaine</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <aside id="form">
+    <div class="toolbar">
+      <button id="print" class="primary">🖨️ Imprimer</button>
+      <button id="reset">Nouvelle semaine</button>
+      <span id="saved" class="muted"></span>
+    </div>
+
+    <section>
+      <h2>Mots à apprendre</h2>
+      <div class="row">
+        <select id="cat-select"></select>
+        <button id="cat-add">Ajouter</button>
+      </div>
+      <div class="row">
+        <input id="cat-new" placeholder="Nouvelle catégorie…" />
+        <button id="cat-create">Créer</button>
+      </div>
+      <div id="cats"></div>
+    </section>
+
+    <section>
+      <h2>Devoirs</h2>
+      <div id="days"></div>
+    </section>
+  </aside>
+
+  <main>
+    <div id="page">
+      <div class="col" id="col-words"></div>
+      <div class="col" id="col-days"></div>
+    </div>
+  </main>
+
+  <script type="module" src="/main.js"></script>
+</body>
+</html>

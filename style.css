@@ -1,0 +1,50 @@
+* { box-sizing: border-box; }
+body { margin: 0; display: flex; font-family: system-ui, sans-serif; background: #e9e9ee; height: 100vh; }
+
+/* ---- Formulaire ---- */
+#form { width: 440px; flex-shrink: 0; overflow-y: auto; background: #fff; padding: 16px; border-right: 1px solid #ccc; }
+#form h2 { font-size: 17px; margin: 20px 0 10px; }
+.toolbar { display: flex; gap: 8px; align-items: center; }
+.row { display: flex; gap: 6px; margin-bottom: 6px; }
+.row > input, .row > select { flex: 1; min-width: 0; }
+input, select, button { font: inherit; font-size: 14px; padding: 5px 8px; border: 1px solid #bbb; border-radius: 6px; background: #fff; }
+button { cursor: pointer; }
+button:hover { background: #f0f0f4; }
+button.primary { background: #2f6fde; color: #fff; border-color: #2f6fde; }
+button.x { border: none; padding: 2px 6px; color: #a33; background: none; }
+.muted { color: #888; font-size: 12px; }
+
+.cat, .day { border: 1px solid #ddd; border-radius: 8px; padding: 8px; margin-top: 10px; }
+.cat-head { display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
+textarea { width: 100%; margin-top: 6px; font: inherit; font-size: 14px; padding: 6px 8px; border: 1px solid #bbb; border-radius: 6px; resize: vertical; }
+.day-name { font-weight: 600; margin-bottom: 6px; }
+.hw select { flex: 0 0 110px; }
+
+/* ---- Page A4 ---- */
+main { flex: 1; overflow: auto; padding: 24px; }
+#page {
+  width: 210mm; height: 297mm; margin: 0 auto; padding: 12mm;
+  background: #fff; box-shadow: 0 2px 12px rgba(0,0,0,.2);
+  display: grid; grid-template-columns: 1fr 1.3fr; grid-template-rows: minmax(0, 1fr); gap: 8mm;
+  font-family: "Comic Sans MS", "Chalkboard SE", system-ui, sans-serif;
+  overflow: hidden;
+}
+.col { overflow: hidden; min-height: 0; }
+#page h1 { font-size: 1.5em; margin: 0 0 .4em; border-bottom: 3px solid #2f6fde; padding-bottom: .15em; }
+#page h3 { font-size: 1.1em; margin: .7em 0 .2em; color: #2f6fde; }
+#page ul { margin: 0; padding-left: 1.2em; }
+#page li { margin: .1em 0; }
+.p-day { margin-bottom: .6em; }
+.p-day h3 { border-bottom: 1px solid #ccc; }
+.tag { font-weight: 700; text-transform: uppercase; }
+.tag-Apprendre { color: #c0392b; }
+.tag-Réviser { color: #d68910; }
+.tag-Exercice { color: #1e8449; }
+
+@media print {
+  @page { size: A4; margin: 0; }
+  html, body { display: block; background: none; height: 297mm; overflow: hidden; } /* avoids a blank 2nd page from rounding */
+  #form { display: none; }
+  main { padding: 0; overflow: visible; }
+  #page { box-shadow: none; margin: 0; }
+}
