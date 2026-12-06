@@ -1,79 +1,86 @@
 const DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi'];
-const TYPES = ['Apprendre', 'Réviser', 'Exercice'];
+const TYPES = ['Apprendre', 'Exercice', 'Réviser'];
+const ICONS = { Apprendre: '🧠', Réviser: '🔁', Exercice: '✏️' };
+const ASK = { Apprendre: 'Qu’est-ce qu’il faut apprendre ?', Exercice: 'Quel exercice ?', Réviser: 'Qu’est-ce qu’il faut réviser ?' };
+const tab = {}; // selected type tab per day (screen only, not saved)
 const KEY = 'devoirs-v1';
+const CATS = ['Noms', 'Verbes', 'Adjectifs', 'Mots invariables'];
 
-const blank = (known) => ({
-  known,
-  cats: [], // [{ name, words: string }] — words typed freely, one per line or comma-separated
+const blank = () => ({
+  cats: CATS.map((name) => ({ name, words: '' })), // words typed freely, one per line or comma-separated
   days: Object.fromEntries(DAYS.map((d) => [d, []])), // { Lundi: [{ type, text }] }
 });
 
 let state;
 try { state = JSON.parse(localStorage.getItem(KEY)); } catch { state = null; }
-state ??= blank(['Noms', 'Verbes', 'Adjectifs', 'Adverbes', 'Mots invariables']);
-// Earlier versions stored words as an array.
-for (const c of state.cats) if (Array.isArray(c.words)) c.words = c.words.join('\n');
+state ??= blank();
+// Categories are fixed; keep words already typed for them (older versions stored an array).
+const old = (name) => state.cats.find((c) => c.name === name)?.words ?? '';
+state.cats = CATS.map((name) => ({ name, words: [].concat(old(name)).join('\n') }));
+delete state.known;
 
 const $ = (s) => document.querySelector(s);
+// Grow a textarea to fit its text (rows="4" stays the minimum).
+const grow = (t) => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 4 + 'px'; };
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 // Every change goes through here: save immediately, then redraw the page.
 function save() {
   localStorage.setItem(KEY, JSON.stringify(state));
-  $('#saved').textContent = 'Enregistré ✓';
-  renderPage();
+  $('#saved').textContent = 'C’est enregistré ✓';
 }
 
 /* ---------- Formulaire ---------- */
 function renderForm() {
-  const used = state.cats.map((c) => c.name);
-  $('#cat-select').innerHTML = state.known.filter((k) => !used.includes(k))
-    .map((k) => `<option>${esc(k)}</option>`).join('');
-
   $('#cats').innerHTML = state.cats.map((c, ci) => `
     <div class="cat">
-      <div class="cat-head">${esc(c.name)} <button class="x" data-act="del-cat" data-ci="${ci}" title="Retirer">✕</button></div>
-      <textarea data-act="words" data-ci="${ci}" rows="4" placeholder="Un mot par ligne (ou séparés par des virgules)">${esc(c.words)}</textarea>
+      <div class="cat-head"><label for="w${ci}">${esc(c.name)}</label></div>
+      <textarea id="w${ci}" data-act="words" data-ci="${ci}" rows="4" placeholder="Écris un mot par ligne…">${esc(c.words)}</textarea>
     </div>`).join('');
+  document.querySelectorAll('#cats textarea').forEach(grow);
 
   $('#days').innerHTML = DAYS.map((d) => `
     <div class="day">
-      <div class="day-name">${d}</div>
-      ${state.days[d].map((h, hi) => `
-        <div class="row hw">
-          <select data-act="hw-type" data-d="${d}" data-hi="${hi}">
-            ${TYPES.map((t) => `<option ${t === h.type ? 'selected' : ''}>${t}</option>`).join('')}
-          </select>
-          <input data-act="hw-text" data-d="${d}" data-hi="${hi}" value="${esc(h.text)}" placeholder="Description" />
-          <button class="x" data-act="del-hw" data-d="${d}" data-hi="${hi}">✕</button>
-        </div>`).join('')}
-      <button data-act="add-hw" data-d="${d}">+ devoir</button>
+      <h3 class="day-name">${d}</h3>
+      <div class="tabs" role="tablist" aria-label="Type de devoir, ${d}">
+        ${TYPES.map((t) => {
+          const n = state.days[d].filter((h) => h.type === t).length;
+          return `<button role="tab" class="tab" aria-selected="${t === (tab[d] ??= TYPES[0])}"
+            data-act="tab" data-d="${d}" data-t="${t}">${ICONS[t]} ${t}${n ? ` <span class="count">${n}</span>` : ''}</button>`;
+        }).join('')}
+      </div>
+      <div role="tabpanel">
+        ${state.days[d].map((h, hi) => h.type !== tab[d] ? '' : `
+          <div class="row hw">
+            <input data-act="hw-text" data-d="${d}" data-hi="${hi}" value="${esc(h.text)}" placeholder="${ASK[h.type]}" aria-label="${h.type}, ${d}" />
+            <button class="x" data-act="del-hw" data-d="${d}" data-hi="${hi}" aria-label="Supprimer ce devoir" title="Supprimer">✕</button>
+          </div>`).join('')}
+        <button class="add" data-act="add-hw" data-d="${d}">＋ Ajouter</button>
+      </div>
     </div>`).join('');
 }
 
-function addCat(name) {
-  name = name.trim();
-  if (!name) return;
-  if (!state.known.includes(name)) state.known.push(name);
-  if (!state.cats.some((c) => c.name === name)) state.cats.push({ name, words: '' });
-  save(); renderForm();
-  $(`[data-act="words"][data-ci="${state.cats.findIndex((c) => c.name === name)}"]`)?.focus();
-}
-
-$('#cat-add').onclick = () => addCat($('#cat-select').value);
-$('#cat-create').onclick = () => { addCat($('#cat-new').value); $('#cat-new').value = ''; };
-$('#cat-new').onkeydown = (e) => { if (e.key === 'Enter') $('#cat-create').click(); };
-$('#print').onclick = () => window.print();
+// The sheet is only laid out (and font-fitted) when the preview is visible.
+$('#print').onclick = () => {
+  const dlg = $('#preview');
+  dlg.showModal();
+  renderPage();
+  const page = $('#page');
+  const s = Math.min(1, (innerHeight - 150) / page.offsetHeight, (innerWidth - 80) / page.offsetWidth);
+  dlg.style.setProperty('--s', s);
+};
+$('#do-print').onclick = () => window.print();
+$('#close').onclick = () => $('#preview').close();
 $('#reset').onclick = () => {
   if (!confirm('Effacer tous les mots et devoirs pour commencer une nouvelle semaine ?')) return;
-  state = blank(state.known);
+  state = blank();
   save(); renderForm();
 };
 
 $('#form').addEventListener('click', (e) => {
-  const { act, ci, d, hi } = e.target.dataset;
-  if (act === 'del-cat') state.cats.splice(ci, 1);
-  else if (act === 'add-hw') state.days[d].push({ type: TYPES[0], text: '' });
+  const { act, d, hi, t } = e.target.closest('button')?.dataset ?? {};
+  if (act === 'tab') { tab[d] = t; return renderForm(); }
+  if (act === 'add-hw') state.days[d].push({ type: tab[d], text: '' });
   else if (act === 'del-hw') state.days[d].splice(hi, 1);
   else return;
   save(); renderForm();
@@ -83,21 +90,25 @@ $('#form').addEventListener('click', (e) => {
 // Text/select edits update state in place, no form re-render so focus is kept.
 $('#form').addEventListener('input', (e) => {
   const { act, ci, d, hi } = e.target.dataset;
-  if (act === 'words') state.cats[ci].words = e.target.value;
+  if (act === 'words') { state.cats[ci].words = e.target.value; grow(e.target); }
   else if (act === 'hw-text') state.days[d][hi].text = e.target.value;
-  else if (act === 'hw-type') state.days[d][hi].type = e.target.value;
   else return;
   save();
 });
 
 /* ---------- Page A4 ---------- */
 function renderPage() {
-  $('#col-words').innerHTML = `<h1>Mots de la semaine</h1>` + state.cats.map((c) =>
-    `<h3>${esc(c.name)}</h3><ul>${c.words.split(/[\n,;]/).map((w) => w.trim()).filter(Boolean).map((w) => `<li>${esc(w)}</li>`).join('')}</ul>`).join('');
+  $('#col-words').innerHTML = state.cats.map((c) => {
+    const words = c.words.split(/[\n,;]/).map((w) => w.trim()).filter(Boolean);
+    return words.length ? `<h3>${esc(c.name)}</h3><ul>${words.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>` : '';
+  }).join('');
 
-  $('#col-days').innerHTML = `<h1>Devoirs</h1>` + DAYS.map((d) => `
-    <div class="p-day"><h3>${d}</h3><ul>${state.days[d].filter((h) => h.text.trim()).map((h) =>
-      `<li><span class="tag tag-${h.type}">${h.type} :</span> ${esc(h.text)}</li>`).join('')}</ul></div>`).join('');
+  $('#col-days').innerHTML = DAYS.map((d, di) => {
+    const hw = state.days[d].filter((h) => h.text.trim());
+    return `<div class="p-day"><h3>${d}</h3>${hw.length
+      ? `<ul>${hw.map((h) => `<li><span class="tag">${h.type} :</span> ${esc(h.text)}</li>`).join('')}</ul>`
+      : `<p class="nothing">Pas de devoir</p>`}</div>`;
+  }).join('');
 
   fit();
 }
@@ -117,4 +128,3 @@ function fit() {
 }
 
 renderForm();
-renderPage();

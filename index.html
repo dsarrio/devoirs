@@ -3,43 +3,44 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Devoirs de la semaine</title>
-  <link rel="stylesheet" href="/style.css" />
+  <title>Mes devoirs de la semaine</title>
+  <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
   <aside id="form">
-    <div class="toolbar">
-      <button id="print" class="primary">🖨️ Imprimer</button>
-      <button id="reset">Nouvelle semaine</button>
-      <span id="saved" class="muted"></span>
-    </div>
+    <header>
+      <h1>🌈 Mes devoirs</h1>
+      <p id="saved" class="saved" role="status" aria-live="polite">Tout est enregistré automatiquement ✨</p>
+      <div class="toolbar">
+        <button id="print" class="primary">🖨️ Imprimer ma feuille</button>
+        <button id="reset" class="ghost">🧹 Nouvelle semaine</button>
+      </div>
+    </header>
 
-    <section>
-      <h2>Mots à apprendre</h2>
-      <div class="row">
-        <select id="cat-select"></select>
-        <button id="cat-add">Ajouter</button>
-      </div>
-      <div class="row">
-        <input id="cat-new" placeholder="Nouvelle catégorie…" />
-        <button id="cat-create">Créer</button>
-      </div>
+    <section class="block words">
+      <h2>📚 Mots à apprendre</h2>
       <div id="cats"></div>
     </section>
 
-    <section>
-      <h2>Devoirs</h2>
+    <section class="block homework">
+      <h2>🎒 Devoirs de la semaine</h2>
       <div id="days"></div>
     </section>
   </aside>
 
-  <main>
-    <div id="page">
-      <div class="col" id="col-words"></div>
-      <div class="col" id="col-days"></div>
+  <dialog id="preview" aria-label="Aperçu de la feuille à imprimer">
+    <div class="preview-bar">
+      <button id="do-print" class="primary">🖨️ Imprimer</button>
+      <button id="close" class="ghost">Fermer</button>
     </div>
-  </main>
+    <div class="preview-frame">
+      <div id="page">
+        <div class="col" id="col-words"></div>
+        <div class="col" id="col-days"></div>
+      </div>
+    </div>
+  </dialog>
 
-  <script type="module" src="/main.js"></script>
+  <script src="./main.js" defer></script>
 </body>
 </html>
