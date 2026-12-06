@@ -1,7 +1,7 @@
 const DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi'];
-const TYPES = ['Apprendre', 'Exercice', 'Réviser'];
-const ICONS = { Apprendre: '🧠', Réviser: '🔁', Exercice: '✏️' };
-const ASK = { Apprendre: 'Qu’est-ce qu’il faut apprendre ?', Exercice: 'Quel exercice ?', Réviser: 'Qu’est-ce qu’il faut réviser ?' };
+const TYPES = ['Apprendre', 'Exercice', 'Réviser', 'Action'];
+const ICONS = { Apprendre: '🧠', Réviser: '🔁', Exercice: '✏️', Action: '✅' };
+const ASK = { Apprendre: 'Qu’est-ce qu’il faut apprendre ?', Exercice: 'Quel exercice ?', Réviser: 'Qu’est-ce qu’il faut réviser ?', Action: 'Qu’est-ce qu’il faut faire ?' };
 const tab = {}; // selected type tab per day (screen only, not saved)
 const KEY = 'devoirs-v1';
 const CATS = ['Noms', 'Verbes', 'Adjectifs', 'Mots invariables'];
