@@ -1,4 +1,4 @@
-const DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi'];
+const DAYS = ['Lundi', 'Mardi', 'Jeudi', 'Vendredi']; // no homework on Wednesday
 const TYPES = ['Apprendre', 'Exercice', 'Réviser', 'Action'];
 const ICONS = { Apprendre: '🧠', Réviser: '🔁', Exercice: '✏️', Action: '✅' };
 const ASK = { Apprendre: 'Qu’est-ce qu’il faut apprendre ?', Exercice: 'Quel exercice ?', Réviser: 'Qu’est-ce qu’il faut réviser ?', Action: 'Qu’est-ce qu’il faut faire ?' };
